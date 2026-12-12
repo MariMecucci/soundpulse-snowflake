@@ -4,7 +4,7 @@
 
 SOUNDPULSE is a portfolio data platform for a fictional international music streaming business. It is designed to turn synthetic playback events, music catalog and subscription data into reliable analytical models for K-pop, pop, R&B and other genres.
 
-> Status: architecture and data contracts documented; browser-based development environment verified. No pipeline, Snowflake deployment, dashboard or live integration has been validated yet.
+> Status: architecture and data contracts documented; browser-based development environment verified. Synthetic source generator and tests added; execution validation pending. No Snowflake deployment, dashboard or live integration has been validated yet.
 
 ## Business questions
 - Which genres and releases drive qualified streams across markets?
@@ -27,6 +27,15 @@ flowchart LR
 - [Architecture and engineering decisions](docs/architecture.md)
 - [Data model, contracts and metric definitions](docs/data-model.md)
 - [Implementation roadmap and acceptance criteria](docs/project-plan.md)
+
+## Generate synthetic sources
+
+```bash
+python -m src.generate_data --events 50000 --seed 42
+python -m unittest discover -s tests -v
+```
+
+See [source generation and fixture contracts](data/README.md). Generated files are intentionally excluded from Git.
 
 ## Planned stack and constraints
 Python, Snowflake SQL, Snowpark, dbt Core, GitHub Actions, DuckDB and Streamlit. Development takes place in the browser using Codespaces and Snowsight. The goal is zero financial spending and no local installations; Snowflake trial availability and free hosting limits apply. Real Snowflake access requires secure authentication. The public demo will not expose Snowflake credentials.
