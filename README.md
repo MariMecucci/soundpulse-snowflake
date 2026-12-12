@@ -1,2 +1,37 @@
-# soundpulse-snowflake
-End-to-end cloud-native music streaming data platform built with Snowflake, Python, SQL, dbt, data observability and CI/CD.
+# SOUNDPULSE — Global Music Data Platform
+
+**Snowflake · Python · SQL · dbt · Data Reliability · CI/CD**
+
+SOUNDPULSE is a portfolio data platform for a fictional international music streaming business. It is designed to turn synthetic playback events, music catalog and subscription data into reliable analytical models for K-pop, pop, R&B and other genres.
+
+> Status: architecture and data contracts documented; browser-based development environment verified. No pipeline, Snowflake deployment, dashboard or live integration has been validated yet.
+
+## Business questions
+- Which genres and releases drive qualified streams across markets?
+- How do listening hours, early skips and completion rates vary?
+- Can repeated and late-arriving events be handled without double counting?
+- Can business metrics be reconciled with raw inputs and traced to validated models?
+- Can the public demo remain usable after a temporary Snowflake trial ends?
+
+## Proposed architecture
+```mermaid
+flowchart LR
+ A[Synthetic JSONL and CSV] --> B[Snowflake RAW]
+ B --> C[SILVER validated events]
+ C --> D[GOLD dimensional models]
+ D --> E[Versioned aggregate snapshots]
+ E --> F[Public Streamlit dashboard]
+```
+
+## Design documents
+- [Architecture and engineering decisions](docs/architecture.md)
+- [Data model, contracts and metric definitions](docs/data-model.md)
+- [Implementation roadmap and acceptance criteria](docs/project-plan.md)
+
+## Planned stack and constraints
+Python, Snowflake SQL, Snowpark, dbt Core, GitHub Actions, DuckDB and Streamlit. Development takes place in the browser using Codespaces and Snowsight. The goal is zero financial spending and no local installations; Snowflake trial availability and free hosting limits apply. Real Snowflake access requires secure authentication. The public demo will not expose Snowflake credentials.
+
+All business data will be synthetic. This is not affiliated with Spotify or any real artist, label or platform. No actual stream counts, royalties or fraud findings are claimed.
+
+## License
+MIT — see [LICENSE](LICENSE).
