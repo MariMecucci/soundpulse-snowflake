@@ -221,3 +221,15 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# SOUNDPULSE: local credentials and key material
+.snowflake/
+config.toml
+connections.toml
+profiles.yml
+.streamlit/secrets.toml
+.env.*
+!.env.example
+*.pem
+*.p8
+*.key
