@@ -3,7 +3,7 @@
 ## Source contracts
 | Source | Grain | Required fields |
 | --- | --- | --- |
-| listening_events.jsonl | one playback event | event_id, listener_id, track_id, event_ts (UTC), played_ms, device, market_code, ingested batch metadata |
+| listening_events.jsonl | one playback event | event_id, listener_id, track_id, event_ts (UTC), played_ms, context.device, context.market_code; ingestion adds batch metadata |
 | tracks.csv | one track | track_id, artist_id, release_id, title, genre, duration_ms |
 | artists.csv | one fictional artist | artist_id, artist_name, origin_market |
 | releases.csv | one release | release_id, release_title, release_date |
