@@ -233,3 +233,6 @@ profiles.yml
 *.pem
 *.p8
 *.key
+
+# Regenerable synthetic datasets
+data/generated/
