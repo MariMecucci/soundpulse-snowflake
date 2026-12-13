@@ -1,0 +1,3 @@
+# Native dbt listener and subscription build — observed validation
+
+Date: 2026-12-13. Evidence: repository owner's Snowsight screenshot, not independent execution. Final build completed successfully: 9 view models and 28 data tests, PASS=37 WARN=0 ERROR=0 SKIP=0 TOTAL=37; reported duration 6.28 s (not a benchmark). Both singular test files were visible under tests/. The earlier mistaken DBT_DEV.assert_listener_subscription_baseline view may still exist and should be checked and removed separately. Twenty-seven editor lint errors remained visible; causes not established. Event migration and fixture validation are pending.
