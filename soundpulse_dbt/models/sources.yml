@@ -5,3 +5,5 @@ sources:
     schema: RAW
     tables:
       - name: artists
+      - name: releases
+      - name: tracks
