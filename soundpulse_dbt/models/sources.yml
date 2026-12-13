@@ -7,3 +7,5 @@ sources:
       - name: artists
       - name: releases
       - name: tracks
+      - name: listeners
+      - name: subscriptions
