@@ -1,0 +1,16 @@
+version: 2
+models:
+  - name: stg_artists
+    description: Standardized artist reference records.
+    columns:
+      - name: artist_id
+        data_tests:
+          - not_null
+          - unique
+  - name: dim_artist
+    description: Artist dimension with one row per artist.
+    columns:
+      - name: artist_id
+        data_tests:
+          - not_null
+          - unique
