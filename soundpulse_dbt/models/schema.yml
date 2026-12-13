@@ -54,3 +54,38 @@ models:
           - relationships:
               to: ref('dim_release')
               field: release_id
+  - name: stg_listeners
+    description: Standardized listener reference records.
+    columns:
+      - name: listener_id
+        data_tests:
+          - not_null
+          - unique
+      - name: home_market
+        data_tests:
+          - not_null
+      - name: signup_date
+        data_tests:
+          - not_null
+  - name: dim_listener
+    description: One row per listener.
+    columns:
+      - name: listener_id
+        data_tests:
+          - not_null
+          - unique
+  - name: stg_subscriptions
+    description: Subscription history with half-open validity intervals.
+    columns:
+      - name: listener_id
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('stg_listeners')
+              field: listener_id
+      - name: plan
+        data_tests:
+          - not_null
+      - name: valid_from
+        data_tests:
+          - not_null
