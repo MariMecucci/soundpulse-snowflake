@@ -1,0 +1,10 @@
+soundpulse:
+  target: dev
+  outputs:
+    dev:
+      type: snowflake
+      database: SOUNDPULSE_DB
+      schema: DBT_DEV
+      warehouse: SOUNDPULSE_WH
+      role: SYSADMIN
+      threads: 2
