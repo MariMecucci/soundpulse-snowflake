@@ -9,3 +9,4 @@ sources:
       - name: tracks
       - name: listeners
       - name: subscriptions
+      - name: listening_events
