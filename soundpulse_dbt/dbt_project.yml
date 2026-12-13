@@ -1,0 +1,9 @@
+name: soundpulse
+version: '1.0.0'
+config-version: 2
+profile: soundpulse
+model-paths: ["models"]
+test-paths: ["tests"]
+models:
+  soundpulse:
+    +materialized: view
