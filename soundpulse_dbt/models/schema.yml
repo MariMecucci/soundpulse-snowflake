@@ -14,3 +14,43 @@ models:
         data_tests:
           - not_null
           - unique
+  - name: stg_releases
+    description: Standardized release records.
+    columns:
+      - name: release_id
+        data_tests:
+          - not_null
+          - unique
+  - name: stg_tracks
+    description: Standardized track records.
+    columns:
+      - name: track_id
+        data_tests:
+          - not_null
+          - unique
+  - name: dim_release
+    description: One row per release.
+    columns:
+      - name: release_id
+        data_tests:
+          - not_null
+          - unique
+  - name: dim_track
+    description: One row per track, with artist and release keys.
+    columns:
+      - name: track_id
+        data_tests:
+          - not_null
+          - unique
+      - name: artist_id
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_artist')
+              field: artist_id
+      - name: release_id
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_release')
+              field: release_id
