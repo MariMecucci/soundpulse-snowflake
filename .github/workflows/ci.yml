@@ -1,10 +1,14 @@
 name: SoundPulse CI
 on:
   push:
-    branches: [main, ci/soundpulse-checks]
+    branches: [main]
   pull_request:
     branches: [main]
   workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
