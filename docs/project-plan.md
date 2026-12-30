@@ -17,4 +17,10 @@ Goal: demonstrate an end-to-end Snowflake data engineering workflow for a fictio
 | 11 Dashboard | 10% | working public snapshot-backed app and documented private connection path |
 | 12 Validation and publication | 5% | reproducible docs, evidence, public link and limitations |
 
-Weights are planning estimates, not measured time. As of 2026-12-12, phases 1–6 are complete under the baseline ingestion milestone. See [RAW ingestion evidence](validation/raw-ingestion.md). See [source generation evidence](validation/source-generation.md) and [Snowflake infrastructure evidence](validation/snowflake-infrastructure.md). Connector authentication remains pending; baseline ingestion was performed through Snowsight; dedicated least-privilege runtime roles are part of the reliability phase. No external API token or card is needed for the planned demo; Snowflake authentication is still required for real execution. No paid service is authorized.
+## Release review
+
+The table records the original plan. Weights are planning estimates. The [verification record](validation/release.md) separates reproducible local checks from earlier Snowsight observations.
+
+- Available on this branch — generator, underlying SQL, dbt views, offline CI definition, replay checks and a downloadable aggregate dashboard.
+- Pending verification — remote CI conclusion, native dbt build of the latest models, original Snowsight worksheet exports and measured warehouse credits.
+- Optional publication — hosted dashboard and authenticated deployment. No hosted service is required to use the downloadable report.

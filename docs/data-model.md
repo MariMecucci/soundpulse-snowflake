@@ -1,4 +1,4 @@
-# Data model and contracts — proposed v0.1
+# Data model and contracts
 
 ## Source contracts
 | Source | Grain | Required fields |
@@ -43,4 +43,5 @@ Track joins to artist and release; fact joins to track, listener and date. Resol
 - Quality: accepted/rejected/duplicate counts, referential integrity, freshness and reconciliation with raw batches.
 
 ## Acceptance
-Tests cover uniqueness, non-null, relationships, valid ranges, duplicate replay, late arrival, invalid records, no join fan-out and incremental/full-build reconciliation. All definitions are proposals pending implementation and test evidence.
+Tests cover uniqueness, non-null, relationships, valid ranges, duplicate replay, late arrival, invalid records, no join fan-out and incremental/full-build reconciliation. See the [validation record](validation/release.md) for measured coverage. Royalty scenarios, suspicious activity and mart_pipeline_runs remain design proposals.
+

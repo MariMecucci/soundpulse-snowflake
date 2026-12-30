@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SoundPulse • Listening report</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:28px 5vw;max-width:1340px;background:#0b0e16;color:#f4f5fa;font:15px system-ui;font-variant-numeric:tabular-nums}
+header,nav,.line,.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding-bottom:20px;border-bottom:1px solid #2d3242;letter-spacing:2px;font-weight:800}
+small,footer,p,label{color:#b1b8cc}header small{letter-spacing:1px;font-size:11px}i{color:#bcfc81;font-style:normal}
+h1{font-size:clamp(34px,4vw,57px);letter-spacing:-.055em;margin:30px 0 4px;line-height:1.1}p{margin:8px 0 20px}nav{justify-content:flex-start;margin:12px 0 18px}
+select,button{font:inherit;background:#171c29;border:1px solid #393e51;border-radius:9px;padding:9px;color:white;cursor:pointer}
+select{margin-left:6px}button{margin-left:auto;color:#bcfc81}button:hover{background:#30364b}
+section,article{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.box{background:#151925;border:1px solid #292f40;border-radius:16px;padding:20px;min-width:0}
+.box:first-child.metric{background:#bcfc81;color:#10181a}.metric b{display:block;font-size:clamp(24px,3vw,42px);letter-spacing:-.05em;margin-top:6px}
+article{margin:14px 0 20px;grid-template-columns:1fr 1fr}h2{font-size:19px;margin:0}.line{margin:14px 0;flex-wrap:nowrap;font-size:14px}.line span{width:65px}.line b{width:55px;text-align:right}
+.track{flex:1;border-radius:4px;background:#272e40;overflow:hidden}.bar{height:11px;background:#b8a3ff;border-radius:4px}
+#markets .bar{background:#86e3db}footer{font-size:13px;line-height:1.7}#note{padding-top:15px;border-top:1px solid #30374b;line-height:1.6}
+@media(max-width:760px){section{grid-template-columns:1fr 1fr}article{grid-template-columns:1fr}.box{padding:14px}nav{gap:8px}button{margin:0}label{font-size:13px}header{font-size:13px}.metric{font-size:13px}}
+</style>
+<header><span><i>▂ ▅ █ ▃ ▆</i>　SOUNDPULSE</span><small>SYNTHETIC DATA　/　2026</small></header>
+<h1>Listening across markets</h1>
+<p>October 1 – November 29, 2026 · UTC · Playback location</p>
+<nav><label>Period<select id="period"><option value="">All dates</option><option value="2026-10">Oct 1–31</option><option value="2026-11">Nov 1–29</option></select></label>
+<label>Market<select id="market"><option value="">All markets</option></select></label>
+<label>Genre<select id="genre"><option value="">All genres</option></select></label><button id="reset">Reset filters</button></nav>
+<section id="summary" aria-live="polite"></section>
+<article><div class="box"><div class="top"><h2>By genre</h2><small>Qualified streams</small></div><div id="genres"></div><p id="note"></p></div>
+<div class="box"><div class="top"><h2>By market</h2><small>Qualified streams</small></div><div id="markets"></div></div></article>
+<footer>Qualified streams last at least 30 seconds. Completion means at least 90% of the track played. Rates use all selected plays.<br>Marina Mecucci · SoundPulse · Offline snapshot from the Python generator, seed 42. No live connection.</footer>
+<script>
+const rows=__ROWS__;
+const el=id=>document.getElementById(id), fmt=n=>n.toLocaleString('en-US'), pct=n=>(n*100).toFixed(2)+'%';
+const controls=['period','market','genre'].map(el);
+for(const i of [1,2]) for(const v of [...new Set(rows.map(r=>r[i]))].sort()) controls[i].add(new Option(v,v));
+function draw(){
+ const data=rows.filter(r=>controls.every((c,i)=>!c.value||r[i]===c.value));
+ const sum=i=>data.reduce((a,r)=>a+r[i],0), n=sum(3), q=sum(4);
+ el('summary').innerHTML=[['Qualified streams',fmt(q)],['Listening hours',fmt(+(sum(6)/3600000).toFixed(1))],['Completion rate',pct(sum(5)/n)],['Early skip rate',pct((n-q)/n)]].map(([label,v])=>'<div class="box metric">'+label+'<b>'+v+'</b></div>').join('');
+ for(const [i,id] of [[1,'markets'],[2,'genres']]){
+  const counts={};
+  for(const r of data) counts[r[i]]=(counts[r[i]]||0)+r[4];
+  const ranked=Object.entries(counts).sort((a,b)=>b[1]-a[1]);
+  el(id).innerHTML=ranked.map(([k,v])=>'<div class="line"><span>'+k+'</span><div class="track"><div class="bar" style="width:'+100*v/ranked[0][1]+'%"></div></div><b>'+fmt(v)+'</b></div>').join('');
+  if(i===2) el('note').textContent=fmt(n)+' plays in this selection. '+fmt(n-q)+' ended before 30 seconds. '+(ranked.length>1?ranked[0][0]+' accounts for '+pct(ranked[0][1]/q)+' of qualified streams.':'');
+ }
+}
+controls.forEach(c=>c.onchange=draw);
+el('reset').onclick=()=>{controls.forEach(c=>c.value='');draw()};
+draw();
+</script></html>

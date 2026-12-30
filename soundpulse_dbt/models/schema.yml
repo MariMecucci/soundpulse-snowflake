@@ -46,14 +46,16 @@ models:
         data_tests:
           - not_null
           - relationships:
-              to: ref('dim_artist')
-              field: artist_id
+              arguments:
+                to: ref('dim_artist')
+                field: artist_id
       - name: release_id
         data_tests:
           - not_null
           - relationships:
-              to: ref('dim_release')
-              field: release_id
+              arguments:
+                to: ref('dim_release')
+                field: release_id
   - name: stg_listeners
     description: Standardized listener reference records.
     columns:
@@ -81,11 +83,18 @@ models:
         data_tests:
           - not_null
           - relationships:
-              to: ref('stg_listeners')
-              field: listener_id
+              arguments:
+                to: ref('stg_listeners')
+                field: listener_id
       - name: plan
         data_tests:
           - not_null
       - name: valid_from
         data_tests:
           - not_null
+  - name: fct_playback
+    description: One accepted playback per event ID.
+    columns:
+      - name: event_id
+        data_tests: [unique, not_null]
+
