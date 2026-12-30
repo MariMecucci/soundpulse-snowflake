@@ -25,6 +25,21 @@ dbt build --project-dir soundpulse_dbt
 
 The full build includes a baseline-only 50,000-event test. After fixtures, use `dbt run --project-dir soundpulse_dbt` followed by `dbt test --project-dir soundpulse_dbt --select assert_mart_totals`. Compare accepted IDs and rejection reasons separately. Do not reload a shared RAW environment just to meet a baseline count.
 
+## Final platform counts in Snowflake
+
+On December 30, 2026, the [final validation query](../../sql/15_final_validation.sql) returned the following counts in the existing Snowsight environment after the first fixture load.
+
+| Check | Expected | Observed |
+| --- | ---: | ---: |
+| RAW playback rows | 50,016 | 50,016 |
+| Accepted playback rows | 50,010 | 50,010 |
+| Distinct accepted event IDs | 50,010 | 50,010 |
+| Listener dimension rows | 2,000 | 2,000 |
+| Artist dimension rows | 30 | 30 |
+| Pending rows in the test CDC stream | 0 | 0 |
+
+All six counts matched. Equal fact and distinct ID counts rule out duplicate and null event IDs in this snapshot. The six-row gap agrees with the fixture design. The counts alone cannot distinguish rejected rows from duplicate rows. The test stream is separate from the playback fact. This check covers the existing DBT_DEV objects and does not establish a fresh deployment of this branch.
+
 ## Recorded Snowsight observations
 
 The following evidence comes from earlier interactive runs. The original worksheets for steps 08–14 still need to be exported and reviewed. [Read-only checks](../../sql/verify_snowsight.sql) assume those objects exist. Run each section separately under its intended role.
