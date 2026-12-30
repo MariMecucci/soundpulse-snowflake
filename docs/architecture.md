@@ -1,36 +1,29 @@
-# Architecture — proposed design (v0.1)
+# Architecture and engineering decisions
 
-## Context and boundaries
-SOUNDPULSE models a fictional global music streaming service, including K-pop, pop and R&B. All events, listeners, artists, subscriptions and financial assumptions are synthetic. No external music API, audio files or real user data are required. No real Snowflake execution has been performed yet.
+## Where a playback becomes a metric
 
-## Data flow
+A deterministic Python generator writes event JSONL and reference CSVs. Batch metadata in Snowflake RAW preserves the original payload and the combination of batch, file and source row. The SQL Silver and Gold views and the dbt DAG provide separate paths over the same source layer.
+
 ```mermaid
 flowchart TD
- A[Seeded Python generator] --> B[JSONL events and CSV reference data]
- B --> C[Snowflake internal stage]
- C --> D[RAW immutable batch records / VARIANT]
- D --> E[SILVER typed, deduplicated, quarantined]
- E --> F[GOLD facts, dimensions and marts]
- F --> G[Approved aggregate snapshots]
- G --> H[Public Streamlit / DuckDB demo]
- F --> I[Authenticated private validation]
- D --> J[Run audit and quality checks]
- E --> J
- F --> J
- J --> G
+  R[RAW payload] --> P[Typed event and lineage]
+  P --> S[Subscription at playback time]
+  S --> V{Valid record?}
+  V -->|No| Q[Rejection reason]
+  V -->|Yes| W{First valid event ID?}
+  W -->|No| D[Duplicate]
+  W -->|Yes| F[Playback fact]
+  F --> M[Daily markets and genres]
+  F --> A[Daily artists]
+  F --> O[Platform overview]
 ```
 
-## Decisions
-- Batch ingestion of simulated event streams, not real-time streaming. Internal stages and COPY INTO will provide a reproducible initial ingestion path.
-- Preserve raw payload, source file, batch ID and ingestion timestamp. Parse nested payloads in Silver with Snowflake SQL; quarantine invalid records with reason codes.
-- Use dbt Core for dependency-managed SQL models and data tests. Use Snowpark for a bounded, justified transformation experiment rather than duplicating SQL models.
-- Incremental MERGE keyed by event_id; retain deterministic winner for duplicates, use a bounded lookback or explicit batch replay for late-arriving records. Reconcile with a full rebuild.
-- Gold exposes only documented aggregate metrics and dimensional models. No unrestricted public Snowflake access.
-- Public demo uses versioned synthetic aggregate snapshots with provenance, date and source mode. A private authenticated run is required before claiming real Snowflake integration.
-- CI runs offline tests without credentials. Live deployment/validation is manual initially; automated Snowflake deployment is optional only after secure noninteractive authentication is established.
+- The [classifier](../soundpulse_dbt/models/classified_events.sql) accepts exactly one subscription covering the event date. The end date is exclusive. Missing or overlapping matches are rejected.
+- Valid records take precedence over invalid copies. Load time and lineage break ties. A late event retains its original UTC day.
+- Skip and completion rates use additive numerators and denominators. Distinct qualified listeners must be recomputed over the requested scope.
+- The versioned dbt models use views. Re-evaluating all inputs makes replay behavior easy to compare at this scale. A separate Snowsight lab demonstrates Streams and Tasks on test tables. It does not feed the public dashboard.
+- The report ships monthly aggregates from Python. DuckDB executes translated dbt SQL independently to check every aggregate. This keeps the demo available without hosting, credentials or a running warehouse. A hosted Streamlit application remains optional.
 
-## Reliability and costs
-Use a small warehouse with auto-suspend, resource monitor where applicable, manually bounded workloads, no continuously running tasks. Track credits and query history. Native telemetry and serverless features are optional, consume credits, and are not fully covered by warehouse resource monitors. Audit batch ID, row counts, duration, validation outcomes and error summaries; never log credentials. Use least-privilege roles for deployment, ingestion and read-only analytics.
+## Operational boundaries
 
-## Execution constraints
-Browser-only development in GitHub Codespaces and Snowsight; public UI via Streamlit Community Cloud subject to free limits. No paid APIs or payment card. Trial access is temporary and eligibility/balance must be verified before live work. Stop Codespaces when idle. Keep credentials out of Git and public apps. Python version and dependencies to be validated before pinning.
+Use a small auto-suspending warehouse for private work. Check task state and actual metering before leaving a sandbox unattended. Keep raw payloads, listener identifiers, mapping tables, profiles and connection details out of public exports. The GitHub workflow runs offline checks only. See [validation](validation/release.md) for the scope of each result.
