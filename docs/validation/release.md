@@ -42,7 +42,7 @@ All six counts matched. Equal fact and distinct ID counts rule out duplicate and
 
 ## Recorded Snowsight observations
 
-The following evidence comes from earlier interactive runs. The original worksheets for steps 08–14 still need to be exported and reviewed. [Read-only checks](../../sql/verify_snowsight.sql) assume those objects exist. Run each section separately under its intended role.
+The following evidence comes from earlier interactive runs. [Step 08](../../sql/08_dbt_setup.sql) creates the dbt development schema. The original cleanup statements are preserved as comments. Worksheets 09–14 still need to be exported and reviewed. [Read-only checks](../../sql/verify_snowsight.sql) assume those objects exist. Run each section separately under its intended role.
 
 - The protected analyst view returned 120 groups totaling 2,000 listeners. The engineer's token map query was denied. A simulated Korean analyst saw 196 records after the access change was rolled back. Check each regional role with secondary roles off. Require the expected nonzero population, no foreign markets and no exposed identifiers.
 - The CDC processing task reported success. One audit row showed six source and six target rows, with zero pending, duplicate or mismatched records. This covers the small CDC test dataset only.
