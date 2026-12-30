@@ -40,9 +40,19 @@ On December 30, 2026, the [final validation query](../../sql/15_final_validation
 
 All six counts matched. Equal fact and distinct ID counts rule out duplicate and null event IDs in this snapshot. The six-row gap agrees with the fixture design. The counts alone cannot distinguish rejected rows from duplicate rows. The test stream is separate from the playback fact. This check covers the existing DBT_DEV objects and does not establish a fresh deployment of this branch.
 
+## Worksheet review
+
+The scripts are independent lab sections. Use an isolated account and inspect each section before running. Never execute the folder as one migration.
+
+- Step 09 assumes a separate incremental fact from the live lab. The repository builds the full fact as a view. Compare both only after processing the same snapshot.
+- Step 10 requires the classified events view. Its aggregation was translated to DuckDB and tested with five synthetic batches. Clean input was healthy, 6% rejection and 3% duplication produced warnings, 11% rejection was critical and a missing classification batch failed reconciliation.
+- Steps 11 and 12 create roles and grant privileges. Review existing grants and future grants first. Negative checks and regional grants are commented out. Before enabling regional access, verify active masking on LISTENER_ID and row filtering on HOME_MARKET. Test each role separately with secondary roles disabled. The full mask is nine asterisks.
+- Step 13 creates streams, tables, tasks and a monitoring view. Use an empty automation sandbox. The fixtures include an update and a delete. The account-level task grant and manual task runs are commented out. Check task history after each manual run. The audit compares IDs, listeners and playback durations.
+- Step 14 includes seven-day query history, optional operator inspection and a 30-day metering report. Use a role authorized to inspect the relevant history.
+
 ## Recorded Snowsight observations
 
-The following evidence comes from earlier interactive runs. [Step 08](../../sql/08_dbt_setup.sql) creates the dbt development schema. The original cleanup statements are preserved as comments. Worksheets 09–14 still need to be exported and reviewed. [Read-only checks](../../sql/verify_snowsight.sql) assume those objects exist. Run each section separately under its intended role.
+The following evidence comes from earlier interactive runs. [Step 08](../../sql/08_dbt_setup.sql) creates the dbt development schema. The original cleanup statements are preserved as comments. Steps 09–14 have been adapted from the Snowsight exports. The SQL in this branch has not been rerun against a fresh Snowflake account. [Read-only checks](../../sql/verify_snowsight.sql) assume those objects exist. Run each section separately under its intended role.
 
 - The protected analyst view returned 120 groups totaling 2,000 listeners. The engineer's token map query was denied. A simulated Korean analyst saw 196 records after the access change was rolled back. Check each regional role with secondary roles off. Require the expected nonzero population, no foreign markets and no exposed identifiers.
 - The CDC processing task reported success. One audit row showed six source and six target rows, with zero pending, duplicate or mismatched records. This covers the small CDC test dataset only.

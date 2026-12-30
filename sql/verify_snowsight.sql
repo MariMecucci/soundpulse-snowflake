@@ -27,7 +27,7 @@ WITH expected AS (
 )
 SELECT CURRENT_ROLE() AS active_role, COUNT(*) AS visible_rows,
        SUM(IFF(e.market IS NOT NULL AND v.home_market = e.market, 0, 1)) AS unauthorized_rows,
-       SUM(IFF(v.listener_id = '********', 0, 1)) AS unmasked_rows
+       SUM(IFF(v.listener_id = '*********', 0, 1)) AS unmasked_rows
 FROM SOUNDPULSE_DB.GOVERNANCE.VW_LISTENER_REGIONAL v CROSS JOIN expected e;
 
 -- 13. Automation owner. Inspect latest audit and current backlog separately.

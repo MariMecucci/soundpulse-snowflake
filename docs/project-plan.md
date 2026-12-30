@@ -21,6 +21,6 @@ Goal: demonstrate an end-to-end Snowflake data engineering workflow for a fictio
 
 The table records the original plan. Weights are planning estimates. The [verification record](validation/release.md) separates reproducible local checks from earlier Snowsight observations.
 
-- Available on this branch — generator, underlying SQL, dbt views, offline CI definition, replay checks and a downloadable aggregate dashboard.
-- Pending verification — remote CI conclusion, native dbt build of the latest models, original Snowsight worksheet exports and measured warehouse credits.
+- Available on this branch — generator, underlying SQL, dbt views, reviewed Snowsight scripts 08–15, observed warehouse metering, offline CI definition, replay checks and a downloadable aggregate dashboard.
+- Pending verification — remote CI conclusion, native dbt build of the latest models and a clean sandbox run of the adapted lab scripts.
 - Optional publication — hosted dashboard and authenticated deployment. No hosted service is required to use the downloadable report.
