@@ -35,6 +35,33 @@ The following evidence comes from earlier interactive runs. The original workshe
 
 ## Performance and credit review
 
+### Observed warehouse usage
+
+The December 30, 2026 Snowsight snapshot returned five dates for `SOUNDPULSE_WH` over a rolling 30-day window. Dates use the session time zone. The last date was still in progress.
+
+| Date | Compute credits | Cloud services credits | Total credits |
+| --- | ---: | ---: | ---: |
+| 2026-12-12 | 0.1489 | 0.0016 | 0.1505 |
+| 2026-12-13 | 0.4699 | 0.0132 | 0.4830 |
+| 2026-12-14 | 0.3240 | 0.0264 | 0.3504 |
+| 2026-12-29 | 1.0118 | 0.0332 | 1.0450 |
+| 2026-12-30 | 0.4343 | 0.0047 | 0.4390 |
+
+The displayed daily totals sum to **2.4679 metered credits** before billing adjustments. Each column was rounded independently to four decimals. This snapshot covers warehouse usage only. Account balance, billed cost and savings cannot be inferred from it.
+
+```sql
+SELECT DATE(start_time) AS usage_date, warehouse_name,
+       ROUND(SUM(credits_used_compute), 4) AS compute_credits,
+       ROUND(SUM(credits_used_cloud_services), 4) AS cloud_services_credits,
+       ROUND(SUM(credits_used), 4) AS total_credits
+FROM SNOWFLAKE.ACCOUNT_USAGE.WAREHOUSE_METERING_HISTORY
+WHERE warehouse_name = 'SOUNDPULSE_WH'
+  AND start_time >= DATEADD(DAY, -30, CURRENT_TIMESTAMP())
+GROUP BY 1, 2 ORDER BY 1 DESC;
+```
+
+### Repeatable weekly review
+
 Run [14_performance_cost_review.sql](../../sql/14_performance_cost_review.sql) privately with access to account usage. It groups successful SELECTs by query family and reports warehouse credits separately for seven complete UTC days. Recent telemetry can lag. Empty output is inconclusive.
 
 Prioritize cumulative elapsed time and compare p95, queue time and scanned bytes on equivalent workloads. For a candidate rewrite, keep inputs, cache policy and warehouse size fixed, alternate versions and verify identical outputs first. Compare repeated runs. No credit savings or dollar estimate has been measured.
